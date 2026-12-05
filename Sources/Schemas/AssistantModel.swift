@@ -16,7 +16,9 @@ public enum AssistantModel: Codable, Hashable, Sendable {
     case openai(OpenAiModel)
     case openrouter(OpenRouterModel)
     case perplexityAi(PerplexityAiModel)
+    case phonic(PhonicModel)
     case togetherAi(TogetherAiModel)
+    case vapi(VapiModel)
     case xai(XaiModel)
 
     public init(from decoder: Decoder) throws {
@@ -51,8 +53,12 @@ public enum AssistantModel: Codable, Hashable, Sendable {
             self = .openrouter(try OpenRouterModel(from: decoder))
         case "perplexity-ai":
             self = .perplexityAi(try PerplexityAiModel(from: decoder))
+        case "phonic":
+            self = .phonic(try PhonicModel(from: decoder))
         case "together-ai":
             self = .togetherAi(try TogetherAiModel(from: decoder))
+        case "vapi":
+            self = .vapi(try VapiModel(from: decoder))
         case "xai":
             self = .xai(try XaiModel(from: decoder))
         default:
@@ -110,8 +116,14 @@ public enum AssistantModel: Codable, Hashable, Sendable {
         case .perplexityAi(let data):
             try container.encode("perplexity-ai", forKey: .provider)
             try data.encode(to: encoder)
+        case .phonic(let data):
+            try container.encode("phonic", forKey: .provider)
+            try data.encode(to: encoder)
         case .togetherAi(let data):
             try container.encode("together-ai", forKey: .provider)
+            try data.encode(to: encoder)
+        case .vapi(let data):
+            try container.encode("vapi", forKey: .provider)
             try data.encode(to: encoder)
         case .xai(let data):
             try container.encode("xai", forKey: .provider)

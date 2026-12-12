@@ -3,6 +3,7 @@ import Foundation
 public enum SyncVoiceLibraryDtoProvidersItem: String, Codable, Hashable, CaseIterable, Sendable {
     case vapi
     case elevenLabs = "11labs"
+    case assemblyAi = "assembly-ai"
     case azure
     case cartesia
     case customVoice = "custom-voice"
@@ -20,4 +21,6 @@ public enum SyncVoiceLibraryDtoProvidersItem: String, Codable, Hashable, CaseIte
     case minimax
     case wellsaid
     case orpheus
+    case xai
+    case microsoft
 }

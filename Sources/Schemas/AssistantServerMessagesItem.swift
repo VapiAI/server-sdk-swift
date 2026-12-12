@@ -11,6 +11,7 @@ public enum AssistantServerMessagesItem: String, Codable, Hashable, CaseIterable
     case languageChangeDetected = "language-change-detected"
     case modelOutput = "model-output"
     case phoneCallControl = "phone-call-control"
+    case providerFailed = "provider.failed"
     case speechUpdate = "speech-update"
     case statusUpdate = "status-update"
     case transcript
@@ -28,4 +29,5 @@ public enum AssistantServerMessagesItem: String, Codable, Hashable, CaseIterable
     case sessionDeleted = "session.deleted"
     case callDeleted = "call.deleted"
     case callDeleteFailed = "call.delete.failed"
+    case callArtifactUpload = "call.artifact.upload"
 }

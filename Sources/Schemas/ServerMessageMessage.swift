@@ -11,9 +11,11 @@ import Foundation
 public enum ServerMessageMessage: Codable, Hashable, Sendable {
     case serverMessageAssistantRequest(ServerMessageAssistantRequest)
     case serverMessageAssistantSpeech(ServerMessageAssistantSpeech)
+    case serverMessageCallArtifactUpload(ServerMessageCallArtifactUpload)
     case serverMessageCallDeleted(ServerMessageCallDeleted)
     case serverMessageCallDeleteFailed(ServerMessageCallDeleteFailed)
     case serverMessageCallEndpointingRequest(ServerMessageCallEndpointingRequest)
+    case serverMessageCampaignPredial(ServerMessageCampaignPredial)
     case serverMessageChatCreated(ServerMessageChatCreated)
     case serverMessageChatDeleted(ServerMessageChatDeleted)
     case serverMessageConversationUpdate(ServerMessageConversationUpdate)
@@ -24,6 +26,7 @@ public enum ServerMessageMessage: Codable, Hashable, Sendable {
     case serverMessageLanguageChangeDetected(ServerMessageLanguageChangeDetected)
     case serverMessageModelOutput(ServerMessageModelOutput)
     case serverMessagePhoneCallControl(ServerMessagePhoneCallControl)
+    case serverMessageProviderFailed(ServerMessageProviderFailed)
     case serverMessageSessionCreated(ServerMessageSessionCreated)
     case serverMessageSessionDeleted(ServerMessageSessionDeleted)
     case serverMessageSessionUpdated(ServerMessageSessionUpdated)
@@ -43,12 +46,16 @@ public enum ServerMessageMessage: Codable, Hashable, Sendable {
             self = .serverMessageAssistantRequest(value)
         } else if let value = try? container.decode(ServerMessageAssistantSpeech.self) {
             self = .serverMessageAssistantSpeech(value)
+        } else if let value = try? container.decode(ServerMessageCallArtifactUpload.self) {
+            self = .serverMessageCallArtifactUpload(value)
         } else if let value = try? container.decode(ServerMessageCallDeleted.self) {
             self = .serverMessageCallDeleted(value)
         } else if let value = try? container.decode(ServerMessageCallDeleteFailed.self) {
             self = .serverMessageCallDeleteFailed(value)
         } else if let value = try? container.decode(ServerMessageCallEndpointingRequest.self) {
             self = .serverMessageCallEndpointingRequest(value)
+        } else if let value = try? container.decode(ServerMessageCampaignPredial.self) {
+            self = .serverMessageCampaignPredial(value)
         } else if let value = try? container.decode(ServerMessageChatCreated.self) {
             self = .serverMessageChatCreated(value)
         } else if let value = try? container.decode(ServerMessageChatDeleted.self) {
@@ -69,6 +76,8 @@ public enum ServerMessageMessage: Codable, Hashable, Sendable {
             self = .serverMessageModelOutput(value)
         } else if let value = try? container.decode(ServerMessagePhoneCallControl.self) {
             self = .serverMessagePhoneCallControl(value)
+        } else if let value = try? container.decode(ServerMessageProviderFailed.self) {
+            self = .serverMessageProviderFailed(value)
         } else if let value = try? container.decode(ServerMessageSessionCreated.self) {
             self = .serverMessageSessionCreated(value)
         } else if let value = try? container.decode(ServerMessageSessionDeleted.self) {
@@ -108,11 +117,15 @@ public enum ServerMessageMessage: Codable, Hashable, Sendable {
             try container.encode(value)
         case .serverMessageAssistantSpeech(let value):
             try container.encode(value)
+        case .serverMessageCallArtifactUpload(let value):
+            try container.encode(value)
         case .serverMessageCallDeleted(let value):
             try container.encode(value)
         case .serverMessageCallDeleteFailed(let value):
             try container.encode(value)
         case .serverMessageCallEndpointingRequest(let value):
+            try container.encode(value)
+        case .serverMessageCampaignPredial(let value):
             try container.encode(value)
         case .serverMessageChatCreated(let value):
             try container.encode(value)
@@ -133,6 +146,8 @@ public enum ServerMessageMessage: Codable, Hashable, Sendable {
         case .serverMessageModelOutput(let value):
             try container.encode(value)
         case .serverMessagePhoneCallControl(let value):
+            try container.encode(value)
+        case .serverMessageProviderFailed(let value):
             try container.encode(value)
         case .serverMessageSessionCreated(let value):
             try container.encode(value)

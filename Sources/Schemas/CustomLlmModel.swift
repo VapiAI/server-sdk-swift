@@ -1,5 +1,6 @@
 import Foundation
 
+/// Configuration for generating assistant responses through a custom language model endpoint, including server URL, headers, metadata, prompts, tools, and generation settings.
 public struct CustomLlmModel: Codable, Hashable, Sendable {
     /// This is the starting state for the conversation.
     public let messages: [OpenAiMessage]?
@@ -11,8 +12,30 @@ public struct CustomLlmModel: Codable, Hashable, Sendable {
     /// 
     /// Both `tools` and `toolIds` can be used together.
     public let toolIds: [String]?
+    /// These are version-pinned references to tools. Each entry pins a specific
+    /// version of a tool by `(toolId, version)`. When the same `toolId` appears
+    /// in both `toolIds` and `toolRefs[]`, the `toolRefs` pin wins (the
+    /// `toolIds` entry is dropped at write time).
+    public let toolRefs: [ToolRef]?
     /// These are the options for the knowledge base.
     public let knowledgeBase: CreateCustomKnowledgeBaseDto?
+    /// On live HTTPS calls, send temperature and max_tokens only when the model
+    /// configuration sets temperature and maxTokens, respectively.
+    /// This overrides top-level values from destructured metadata.
+    /// Does not apply to chat, Evals, WebSocket, or workflow requests.
+    public let defaultsOmitEnabled: Bool?
+    /// Additional top-level request fields for live HTTPS calls. Allowed fields
+    /// override destructured metadata. Reserved keys: assistant, call, customer,
+    /// function_call, functions, max_tokens, messages, metadata, model, n,
+    /// parallel_tool_calls, phoneNumber, store, stream, stream_options,
+    /// temperature, timestamp, tool_choice, tools. Use defaultsOmitEnabled to omit unset
+    /// temperature and max_tokens. Null is not a deletion instruction; null
+    /// and empty values may not survive an API read or dashboard publish.
+    /// An assistant override replaces the saved extraBody entirely. Use {} in an
+    /// override to clear it.
+    /// Do not include secrets: the assembled request is logged.
+    /// Does not apply to chat, Evals, WebSocket, or workflow requests.
+    public let extraBody: [String: JSONValue]?
     /// This determines whether metadata is sent in requests to the custom provider.
     /// 
     /// - `off` will not send any metadata. payload will look like `{ messages }`
@@ -34,9 +57,13 @@ public struct CustomLlmModel: Codable, Hashable, Sendable {
     public let timeoutSeconds: Double?
     /// This is the name of the model. Ex. cognitivecomputations/dolphin-mixtral-8x7b
     public let model: String
-    /// This is the temperature that will be used for calls. Default is 0 to leverage caching for lower latency.
+    /// This is the temperature that will be used for calls. Default is 0.5.
     public let temperature: Double?
-    /// This is the max number of tokens that the assistant will be allowed to generate in each turn of the conversation. Default is 250.
+    /// This is the max number of tokens that the assistant will be allowed to generate
+    /// in each turn of the conversation. Default is 250.
+    /// On gpt-6-luna, claude-haiku-5-5, and claude-sonnet-5-5 no cap is applied
+    /// unless you set one. The Claude models send their 128,000-token maximum.
+    /// Reasoning uses output tokens, so a small cap can leave the reply empty.
     public let maxTokens: Double?
     /// This determines whether we detect user's emotion while they speak and send it as an additional info to model.
     /// 
@@ -57,7 +84,10 @@ public struct CustomLlmModel: Codable, Hashable, Sendable {
         messages: [OpenAiMessage]? = nil,
         tools: [CustomLlmModelToolsItem]? = nil,
         toolIds: [String]? = nil,
+        toolRefs: [ToolRef]? = nil,
         knowledgeBase: CreateCustomKnowledgeBaseDto? = nil,
+        defaultsOmitEnabled: Bool? = nil,
+        extraBody: [String: JSONValue]? = nil,
         metadataSendMode: CustomLlmModelMetadataSendMode? = nil,
         headers: [String: String]? = nil,
         url: String,
@@ -73,7 +103,10 @@ public struct CustomLlmModel: Codable, Hashable, Sendable {
         self.messages = messages
         self.tools = tools
         self.toolIds = toolIds
+        self.toolRefs = toolRefs
         self.knowledgeBase = knowledgeBase
+        self.defaultsOmitEnabled = defaultsOmitEnabled
+        self.extraBody = extraBody
         self.metadataSendMode = metadataSendMode
         self.headers = headers
         self.url = url
@@ -92,7 +125,10 @@ public struct CustomLlmModel: Codable, Hashable, Sendable {
         self.messages = try container.decodeIfPresent([OpenAiMessage].self, forKey: .messages)
         self.tools = try container.decodeIfPresent([CustomLlmModelToolsItem].self, forKey: .tools)
         self.toolIds = try container.decodeIfPresent([String].self, forKey: .toolIds)
+        self.toolRefs = try container.decodeIfPresent([ToolRef].self, forKey: .toolRefs)
         self.knowledgeBase = try container.decodeIfPresent(CreateCustomKnowledgeBaseDto.self, forKey: .knowledgeBase)
+        self.defaultsOmitEnabled = try container.decodeIfPresent(Bool.self, forKey: .defaultsOmitEnabled)
+        self.extraBody = try container.decodeIfPresent([String: JSONValue].self, forKey: .extraBody)
         self.metadataSendMode = try container.decodeIfPresent(CustomLlmModelMetadataSendMode.self, forKey: .metadataSendMode)
         self.headers = try container.decodeIfPresent([String: String].self, forKey: .headers)
         self.url = try container.decode(String.self, forKey: .url)
@@ -112,7 +148,10 @@ public struct CustomLlmModel: Codable, Hashable, Sendable {
         try container.encodeIfPresent(self.messages, forKey: .messages)
         try container.encodeIfPresent(self.tools, forKey: .tools)
         try container.encodeIfPresent(self.toolIds, forKey: .toolIds)
+        try container.encodeIfPresent(self.toolRefs, forKey: .toolRefs)
         try container.encodeIfPresent(self.knowledgeBase, forKey: .knowledgeBase)
+        try container.encodeIfPresent(self.defaultsOmitEnabled, forKey: .defaultsOmitEnabled)
+        try container.encodeIfPresent(self.extraBody, forKey: .extraBody)
         try container.encodeIfPresent(self.metadataSendMode, forKey: .metadataSendMode)
         try container.encodeIfPresent(self.headers, forKey: .headers)
         try container.encode(self.url, forKey: .url)
@@ -130,7 +169,10 @@ public struct CustomLlmModel: Codable, Hashable, Sendable {
         case messages
         case tools
         case toolIds
+        case toolRefs
         case knowledgeBase
+        case defaultsOmitEnabled
+        case extraBody
         case metadataSendMode
         case headers
         case url

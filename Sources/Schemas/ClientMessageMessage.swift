@@ -9,6 +9,7 @@ public enum ClientMessageMessage: Codable, Hashable, Sendable {
     case clientMessageChatCreated(ClientMessageChatCreated)
     case clientMessageChatDeleted(ClientMessageChatDeleted)
     case clientMessageConversationUpdate(ClientMessageConversationUpdate)
+    case clientMessageGuardrailEvent(ClientMessageGuardrailEvent)
     case clientMessageHang(ClientMessageHang)
     case clientMessageLanguageChangeDetected(ClientMessageLanguageChangeDetected)
     case clientMessageMetadata(ClientMessageMetadata)
@@ -41,6 +42,8 @@ public enum ClientMessageMessage: Codable, Hashable, Sendable {
             self = .clientMessageChatDeleted(value)
         } else if let value = try? container.decode(ClientMessageConversationUpdate.self) {
             self = .clientMessageConversationUpdate(value)
+        } else if let value = try? container.decode(ClientMessageGuardrailEvent.self) {
+            self = .clientMessageGuardrailEvent(value)
         } else if let value = try? container.decode(ClientMessageHang.self) {
             self = .clientMessageHang(value)
         } else if let value = try? container.decode(ClientMessageLanguageChangeDetected.self) {
@@ -95,6 +98,8 @@ public enum ClientMessageMessage: Codable, Hashable, Sendable {
         case .clientMessageChatDeleted(let value):
             try container.encode(value)
         case .clientMessageConversationUpdate(let value):
+            try container.encode(value)
+        case .clientMessageGuardrailEvent(let value):
             try container.encode(value)
         case .clientMessageHang(let value):
             try container.encode(value)

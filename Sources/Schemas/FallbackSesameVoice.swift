@@ -1,10 +1,11 @@
 import Foundation
 
+/// Fallback configuration for synthesizing assistant speech with Sesame, including voice and model selection, chunking, and caching.
 public struct FallbackSesameVoice: Codable, Hashable, Sendable {
     /// This is the flag to toggle voice caching for the assistant.
     public let cachingEnabled: Bool?
-    /// This is the provider-specific ID that will be used.
-    public let voiceId: String
+    /// Use a built-in Sesame voice name or a custom voice UUID.
+    public let voiceId: FallbackSesameVoiceVoiceId
     /// This is the model that will be used.
     public let model: FallbackSesameVoiceModel
     /// This is the plan for chunking the model output before it is sent to the voice provider.
@@ -14,7 +15,7 @@ public struct FallbackSesameVoice: Codable, Hashable, Sendable {
 
     public init(
         cachingEnabled: Bool? = nil,
-        voiceId: String,
+        voiceId: FallbackSesameVoiceVoiceId,
         model: FallbackSesameVoiceModel,
         chunkPlan: ChunkPlan? = nil,
         additionalProperties: [String: JSONValue] = .init()
@@ -29,7 +30,7 @@ public struct FallbackSesameVoice: Codable, Hashable, Sendable {
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.cachingEnabled = try container.decodeIfPresent(Bool.self, forKey: .cachingEnabled)
-        self.voiceId = try container.decode(String.self, forKey: .voiceId)
+        self.voiceId = try container.decode(FallbackSesameVoiceVoiceId.self, forKey: .voiceId)
         self.model = try container.decode(FallbackSesameVoiceModel.self, forKey: .model)
         self.chunkPlan = try container.decodeIfPresent(ChunkPlan.self, forKey: .chunkPlan)
         self.additionalProperties = try decoder.decodeAdditionalProperties(using: CodingKeys.self)

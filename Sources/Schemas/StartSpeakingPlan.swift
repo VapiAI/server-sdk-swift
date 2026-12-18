@@ -1,5 +1,6 @@
 import Foundation
 
+/// Controls when the assistant begins speaking after customer speech, including the minimum wait, endpointing strategy, and custom endpointing rules.
 public struct StartSpeakingPlan: Codable, Hashable, Sendable {
     /// This is how long assistant waits before speaking. Defaults to 0.4.
     /// 
@@ -22,7 +23,7 @@ public struct StartSpeakingPlan: Codable, Hashable, Sendable {
     /// 
     /// If this is not set, the system will automatically use the transcriber's built-in endpointing capabilities if available.
     public let smartEndpointingPlan: StartSpeakingPlanSmartEndpointingPlan?
-    /// These are the custom endpointing rules to set an endpointing timeout based on a regex on the customer's speech or the assistant's last message.
+    /// These are the custom endpointing rules to set an endpointing timeout based on a regex on the customer's speech or the assistant's last message. Customer regexes match speech fragments across a silent keypad entry and exclude the entry itself.
     /// 
     /// Usage:
     /// - If you have yes/no questions like "are you interested in a loan?", you can set a shorter timeout.

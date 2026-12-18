@@ -16,70 +16,31 @@ import Foundation
 /// • hi: Riya, Manoj
 /// • he: Yael, Oren
 /// • ar: Nour, Omar
-public enum FallbackInworldVoiceVoiceId: String, Codable, Hashable, CaseIterable, Sendable {
-    case alex = "Alex"
-    case ashley = "Ashley"
-    case craig = "Craig"
-    case deborah = "Deborah"
-    case dennis = "Dennis"
-    case edward = "Edward"
-    case elizabeth = "Elizabeth"
-    case hades = "Hades"
-    case julia = "Julia"
-    case pixie = "Pixie"
-    case mark = "Mark"
-    case olivia = "Olivia"
-    case priya = "Priya"
-    case ronald = "Ronald"
-    case sarah = "Sarah"
-    case shaun = "Shaun"
-    case theodore = "Theodore"
-    case timothy = "Timothy"
-    case wendy = "Wendy"
-    case dominus = "Dominus"
-    case hana = "Hana"
-    case clive = "Clive"
-    case carter = "Carter"
-    case blake = "Blake"
-    case luna = "Luna"
-    case yichen = "Yichen"
-    case xiaoyin = "Xiaoyin"
-    case xinyi = "Xinyi"
-    case jing = "Jing"
-    case erik = "Erik"
-    case katrien = "Katrien"
-    case lennart = "Lennart"
-    case lore = "Lore"
-    case alain = "Alain"
-    case helene = "Hélène"
-    case mathieu = "Mathieu"
-    case etienne = "Étienne"
-    case johanna = "Johanna"
-    case josef = "Josef"
-    case gianni = "Gianni"
-    case orietta = "Orietta"
-    case asuka = "Asuka"
-    case satoshi = "Satoshi"
-    case hyunwoo = "Hyunwoo"
-    case minji = "Minji"
-    case seojun = "Seojun"
-    case yoona = "Yoona"
-    case szymon = "Szymon"
-    case wojciech = "Wojciech"
-    case heitor = "Heitor"
-    case maite = "Maitê"
-    case diego = "Diego"
-    case lupita = "Lupita"
-    case miguel = "Miguel"
-    case rafael = "Rafael"
-    case svetlana = "Svetlana"
-    case elena = "Elena"
-    case dmitry = "Dmitry"
-    case nikolai = "Nikolai"
-    case riya = "Riya"
-    case manoj = "Manoj"
-    case yael = "Yael"
-    case oren = "Oren"
-    case nour = "Nour"
-    case omar = "Omar"
+public enum FallbackInworldVoiceVoiceId: Codable, Hashable, Sendable {
+    case fallbackInworldVoiceVoiceIdZero(FallbackInworldVoiceVoiceIdZero)
+    case string(String)
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        if let value = try? container.decode(FallbackInworldVoiceVoiceIdZero.self) {
+            self = .fallbackInworldVoiceVoiceIdZero(value)
+        } else if let value = try? container.decode(String.self) {
+            self = .string(value)
+        } else {
+            throw DecodingError.dataCorruptedError(
+                in: container,
+                debugDescription: "Unexpected value."
+            )
+        }
+    }
+
+    public func encode(to encoder: Encoder) throws -> Void {
+        var container = encoder.singleValueContainer()
+        switch self {
+        case .fallbackInworldVoiceVoiceIdZero(let value):
+            try container.encode(value)
+        case .string(let value):
+            try container.encode(value)
+        }
+    }
 }

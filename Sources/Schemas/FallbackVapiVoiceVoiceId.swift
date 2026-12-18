@@ -1,35 +1,31 @@
 import Foundation
 
-/// The voices provided by Vapi
-public enum FallbackVapiVoiceVoiceId: String, Codable, Hashable, CaseIterable, Sendable {
-    case clara = "Clara"
-    case godfrey = "Godfrey"
-    case layla = "Layla"
-    case sid = "Sid"
-    case gustavo = "Gustavo"
-    case elliot = "Elliot"
-    case kylie = "Kylie"
-    case rohan = "Rohan"
-    case lily = "Lily"
-    case savannah = "Savannah"
-    case hana = "Hana"
-    case neha = "Neha"
-    case cole = "Cole"
-    case harry = "Harry"
-    case paige = "Paige"
-    case spencer = "Spencer"
-    case nico = "Nico"
-    case kai = "Kai"
-    case emma = "Emma"
-    case sagar = "Sagar"
-    case neil = "Neil"
-    case naina = "Naina"
-    case leah = "Leah"
-    case tara = "Tara"
-    case jess = "Jess"
-    case leo = "Leo"
-    case dan = "Dan"
-    case mia = "Mia"
-    case zac = "Zac"
-    case zoe = "Zoe"
+/// The voice to use: a built-in Vapi voice name, or a cloned voice ID with version 2 or latest.
+public enum FallbackVapiVoiceVoiceId: Codable, Hashable, Sendable {
+    case fallbackVapiVoiceVoiceIdZero(FallbackVapiVoiceVoiceIdZero)
+    case string(String)
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        if let value = try? container.decode(FallbackVapiVoiceVoiceIdZero.self) {
+            self = .fallbackVapiVoiceVoiceIdZero(value)
+        } else if let value = try? container.decode(String.self) {
+            self = .string(value)
+        } else {
+            throw DecodingError.dataCorruptedError(
+                in: container,
+                debugDescription: "Unexpected value."
+            )
+        }
+    }
+
+    public func encode(to encoder: Encoder) throws -> Void {
+        var container = encoder.singleValueContainer()
+        switch self {
+        case .fallbackVapiVoiceVoiceIdZero(let value):
+            try container.encode(value)
+        case .string(let value):
+            try container.encode(value)
+        }
+    }
 }

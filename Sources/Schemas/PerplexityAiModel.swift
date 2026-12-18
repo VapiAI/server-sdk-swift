@@ -1,5 +1,6 @@
 import Foundation
 
+/// Configuration for generating assistant responses with Perplexity AI, including model, prompts, tools, knowledge-base access, and generation settings.
 public struct PerplexityAiModel: Codable, Hashable, Sendable {
     /// This is the starting state for the conversation.
     public let messages: [OpenAiMessage]?
@@ -11,13 +12,48 @@ public struct PerplexityAiModel: Codable, Hashable, Sendable {
     /// 
     /// Both `tools` and `toolIds` can be used together.
     public let toolIds: [String]?
+    /// These are version-pinned references to tools. Each entry pins a specific
+    /// version of a tool by `(toolId, version)`. When the same `toolId` appears
+    /// in both `toolIds` and `toolRefs[]`, the `toolRefs` pin wins (the
+    /// `toolIds` entry is dropped at write time).
+    public let toolRefs: [ToolRef]?
+    /// [BETA] Skills are in private beta, by invite only. See the
+    /// [Skills guide](https://docs.vapi.ai/assistants/skills).
+    /// 
+    /// These are the skills the assistant can load during the call. Each id
+    /// follows the skill's latest version. To pin a version, use `skillRefs`;
+    /// a skill in both lists keeps only its pin. An assistant can have at most
+    /// 20 skills.
+    /// 
+    /// Skills are meant for saved assistants: attach them to a saved assistant
+    /// and reference it by `assistantId`. An inline (transient) assistant on
+    /// `POST /call` skips the checks a save runs, such as the 20-skill cap,
+    /// duplicate pins and the versioning a pin needs, so pass a saved
+    /// assistant there too. Configurations stored to run later (saved squads,
+    /// scheduled and batch calls, campaigns, sessions and similar) refuse
+    /// skills with a 400 in any assistant model they hold.
+    public let skillIds: Nullable<[String]>?
+    /// [BETA] Skills are in private beta, by invite only. See the
+    /// [Skills guide](https://docs.vapi.ai/assistants/skills).
+    /// 
+    /// These are version-pinned references to skills. Each entry pins a specific
+    /// version of a skill by `(skillId, version)`, and each skill can be pinned
+    /// once. A new pin needs assistant versioning on for the organization. When
+    /// a skill is in both `skillIds` and `skillRefs`, the pin wins.
+    /// 
+    /// Where skills can be attached is described on `skillIds`.
+    public let skillRefs: Nullable<[SkillRef]>?
     /// These are the options for the knowledge base.
     public let knowledgeBase: CreateCustomKnowledgeBaseDto?
     /// This is the name of the model. Ex. cognitivecomputations/dolphin-mixtral-8x7b
     public let model: String
-    /// This is the temperature that will be used for calls. Default is 0 to leverage caching for lower latency.
+    /// This is the temperature that will be used for calls. Default is 0.5.
     public let temperature: Double?
-    /// This is the max number of tokens that the assistant will be allowed to generate in each turn of the conversation. Default is 250.
+    /// This is the max number of tokens that the assistant will be allowed to generate
+    /// in each turn of the conversation. Default is 250.
+    /// On gpt-6-luna, claude-haiku-5-5, and claude-sonnet-5-5 no cap is applied
+    /// unless you set one. The Claude models send their 128,000-token maximum.
+    /// Reasoning uses output tokens, so a small cap can leave the reply empty.
     public let maxTokens: Double?
     /// This determines whether we detect user's emotion while they speak and send it as an additional info to model.
     /// 
@@ -38,6 +74,9 @@ public struct PerplexityAiModel: Codable, Hashable, Sendable {
         messages: [OpenAiMessage]? = nil,
         tools: [PerplexityAiModelToolsItem]? = nil,
         toolIds: [String]? = nil,
+        toolRefs: [ToolRef]? = nil,
+        skillIds: Nullable<[String]>? = nil,
+        skillRefs: Nullable<[SkillRef]>? = nil,
         knowledgeBase: CreateCustomKnowledgeBaseDto? = nil,
         model: String,
         temperature: Double? = nil,
@@ -49,6 +88,9 @@ public struct PerplexityAiModel: Codable, Hashable, Sendable {
         self.messages = messages
         self.tools = tools
         self.toolIds = toolIds
+        self.toolRefs = toolRefs
+        self.skillIds = skillIds
+        self.skillRefs = skillRefs
         self.knowledgeBase = knowledgeBase
         self.model = model
         self.temperature = temperature
@@ -63,6 +105,9 @@ public struct PerplexityAiModel: Codable, Hashable, Sendable {
         self.messages = try container.decodeIfPresent([OpenAiMessage].self, forKey: .messages)
         self.tools = try container.decodeIfPresent([PerplexityAiModelToolsItem].self, forKey: .tools)
         self.toolIds = try container.decodeIfPresent([String].self, forKey: .toolIds)
+        self.toolRefs = try container.decodeIfPresent([ToolRef].self, forKey: .toolRefs)
+        self.skillIds = try container.decodeNullableIfPresent([String].self, forKey: .skillIds)
+        self.skillRefs = try container.decodeNullableIfPresent([SkillRef].self, forKey: .skillRefs)
         self.knowledgeBase = try container.decodeIfPresent(CreateCustomKnowledgeBaseDto.self, forKey: .knowledgeBase)
         self.model = try container.decode(String.self, forKey: .model)
         self.temperature = try container.decodeIfPresent(Double.self, forKey: .temperature)
@@ -78,6 +123,9 @@ public struct PerplexityAiModel: Codable, Hashable, Sendable {
         try container.encodeIfPresent(self.messages, forKey: .messages)
         try container.encodeIfPresent(self.tools, forKey: .tools)
         try container.encodeIfPresent(self.toolIds, forKey: .toolIds)
+        try container.encodeIfPresent(self.toolRefs, forKey: .toolRefs)
+        try container.encodeNullableIfPresent(self.skillIds, forKey: .skillIds)
+        try container.encodeNullableIfPresent(self.skillRefs, forKey: .skillRefs)
         try container.encodeIfPresent(self.knowledgeBase, forKey: .knowledgeBase)
         try container.encode(self.model, forKey: .model)
         try container.encodeIfPresent(self.temperature, forKey: .temperature)
@@ -91,6 +139,9 @@ public struct PerplexityAiModel: Codable, Hashable, Sendable {
         case messages
         case tools
         case toolIds
+        case toolRefs
+        case skillIds
+        case skillRefs
         case knowledgeBase
         case model
         case temperature

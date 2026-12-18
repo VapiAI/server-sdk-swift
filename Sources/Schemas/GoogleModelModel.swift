@@ -2,6 +2,12 @@ import Foundation
 
 /// This is the Google model that will be used.
 public enum GoogleModelModel: String, Codable, Hashable, CaseIterable, Sendable {
+    case geminiLive1 = "gemini-live-1"
+    case gemini4Live = "gemini-4-live"
+    case geminiLiveDuplex1 = "gemini-live-duplex-1"
+    case gemini38Flash = "gemini-3.8-flash"
+    case gemini35Flash = "gemini-3.5-flash"
+    case gemini31FlashLite = "gemini-3.1-flash-lite"
     case gemini3FlashPreview = "gemini-3-flash-preview"
     case gemini25Pro = "gemini-2.5-pro"
     case gemini25Flash = "gemini-2.5-flash"

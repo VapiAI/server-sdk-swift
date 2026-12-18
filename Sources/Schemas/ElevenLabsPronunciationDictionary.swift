@@ -5,8 +5,6 @@ public struct ElevenLabsPronunciationDictionary: Codable, Hashable, Sendable {
     public let pronunciationDictionaryId: String
     /// The name of the pronunciation dictionary
     public let dictionaryName: String
-    /// The user ID of the creator
-    public let createdBy: String
     /// The creation time in Unix timestamp
     public let creationTimeUnix: Double
     /// The version ID of the pronunciation dictionary
@@ -23,7 +21,6 @@ public struct ElevenLabsPronunciationDictionary: Codable, Hashable, Sendable {
     public init(
         pronunciationDictionaryId: String,
         dictionaryName: String,
-        createdBy: String,
         creationTimeUnix: Double,
         versionId: String,
         versionRulesNum: Double,
@@ -33,7 +30,6 @@ public struct ElevenLabsPronunciationDictionary: Codable, Hashable, Sendable {
     ) {
         self.pronunciationDictionaryId = pronunciationDictionaryId
         self.dictionaryName = dictionaryName
-        self.createdBy = createdBy
         self.creationTimeUnix = creationTimeUnix
         self.versionId = versionId
         self.versionRulesNum = versionRulesNum
@@ -46,7 +42,6 @@ public struct ElevenLabsPronunciationDictionary: Codable, Hashable, Sendable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.pronunciationDictionaryId = try container.decode(String.self, forKey: .pronunciationDictionaryId)
         self.dictionaryName = try container.decode(String.self, forKey: .dictionaryName)
-        self.createdBy = try container.decode(String.self, forKey: .createdBy)
         self.creationTimeUnix = try container.decode(Double.self, forKey: .creationTimeUnix)
         self.versionId = try container.decode(String.self, forKey: .versionId)
         self.versionRulesNum = try container.decode(Double.self, forKey: .versionRulesNum)
@@ -60,7 +55,6 @@ public struct ElevenLabsPronunciationDictionary: Codable, Hashable, Sendable {
         try encoder.encodeAdditionalProperties(self.additionalProperties)
         try container.encode(self.pronunciationDictionaryId, forKey: .pronunciationDictionaryId)
         try container.encode(self.dictionaryName, forKey: .dictionaryName)
-        try container.encode(self.createdBy, forKey: .createdBy)
         try container.encode(self.creationTimeUnix, forKey: .creationTimeUnix)
         try container.encode(self.versionId, forKey: .versionId)
         try container.encode(self.versionRulesNum, forKey: .versionRulesNum)
@@ -72,7 +66,6 @@ public struct ElevenLabsPronunciationDictionary: Codable, Hashable, Sendable {
     enum CodingKeys: String, CodingKey, CaseIterable {
         case pronunciationDictionaryId
         case dictionaryName
-        case createdBy
         case creationTimeUnix
         case versionId
         case versionRulesNum

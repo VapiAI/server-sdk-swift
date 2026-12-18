@@ -1,10 +1,10 @@
 import Foundation
 
+/// Fallback configuration for synthesizing assistant speech with PlayHT, including voice and model selection, language, emotion and style guidance, chunking, and caching.
 public struct FallbackPlayHtVoice: Codable, Hashable, Sendable {
     /// This is the flag to toggle voice caching for the assistant.
     public let cachingEnabled: Bool?
-    /// This is the provider-specific ID that will be used.
-    public let voiceId: FallbackPlayHtVoiceId
+    public let voiceId: JSONValue
     /// This is the speed multiplier that will be used.
     public let speed: Double?
     /// A floating point number between 0, exclusive, and 2, inclusive. If equal to null or not provided, the model's default temperature will be used. The temperature parameter controls variance. Lower temperatures result in more predictable results, higher temperatures allow each run to vary more, so the voice may sound less like the baseline voice.
@@ -28,7 +28,7 @@ public struct FallbackPlayHtVoice: Codable, Hashable, Sendable {
 
     public init(
         cachingEnabled: Bool? = nil,
-        voiceId: FallbackPlayHtVoiceId,
+        voiceId: JSONValue,
         speed: Double? = nil,
         temperature: Double? = nil,
         emotion: FallbackPlayHtVoiceEmotion? = nil,
@@ -57,7 +57,7 @@ public struct FallbackPlayHtVoice: Codable, Hashable, Sendable {
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.cachingEnabled = try container.decodeIfPresent(Bool.self, forKey: .cachingEnabled)
-        self.voiceId = try container.decode(FallbackPlayHtVoiceId.self, forKey: .voiceId)
+        self.voiceId = try container.decode(JSONValue.self, forKey: .voiceId)
         self.speed = try container.decodeIfPresent(Double.self, forKey: .speed)
         self.temperature = try container.decodeIfPresent(Double.self, forKey: .temperature)
         self.emotion = try container.decodeIfPresent(FallbackPlayHtVoiceEmotion.self, forKey: .emotion)

@@ -1,7 +1,8 @@
 import Foundation
 
 /// This is the provider-specific ID that will be used.
-/// Please note that ash, ballad, coral, sage, and verse may only be used with realtime models.
+/// Voice availability depends on the selected model: voices offered only by GPT-Live are rejected for other models.
+/// For GPT-Live, custom IDs must match `^voice_[A-Za-z0-9]+$` and be created in the same OpenAI project as the assistant's customer OpenAI credential; Vapi's key cannot be used.
 public enum FallbackOpenAiVoiceId: Codable, Hashable, Sendable {
     case fallbackOpenAiVoiceIdEnum(FallbackOpenAiVoiceIdEnum)
     case string(String)

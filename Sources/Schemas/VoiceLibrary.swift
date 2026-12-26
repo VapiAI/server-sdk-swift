@@ -25,6 +25,9 @@ public struct VoiceLibrary: Codable, Hashable, Sendable {
     public let previewUrl: String?
     /// The sort order of the voice for display purposes. Lower values appear first.
     public let sortOrder: Double?
+    /// The provider that produced the clone (e.g. 'xai'). The voice `provider`
+    /// stays 'vapi'; this records the underlying backend. Unset for non-cloned voices.
+    public let cloneBackend: VoiceLibraryCloneBackend?
     /// The description of the voice.
     public let description: String?
     /// The credential ID of the voice.
@@ -41,6 +44,10 @@ public struct VoiceLibrary: Codable, Hashable, Sendable {
     public let createdAt: Date
     /// The ISO 8601 date-time string of when the voice library was last updated.
     public let updatedAt: Date
+    /// Whether this voice was cloned by the org from their own audio, as opposed
+    /// to a seeded/preset voice. Drives the cloned filter and tag. Backed by a
+    /// NOT NULL DEFAULT false column, so it is always present at read time.
+    public let isCloned: Bool?
     /// Additional properties that are not explicitly defined in the schema
     public let additionalProperties: [String: JSONValue]
 
@@ -57,6 +64,7 @@ public struct VoiceLibrary: Codable, Hashable, Sendable {
         accent: String? = nil,
         previewUrl: String? = nil,
         sortOrder: Double? = nil,
+        cloneBackend: VoiceLibraryCloneBackend? = nil,
         description: String? = nil,
         credentialId: String? = nil,
         id: String,
@@ -65,6 +73,7 @@ public struct VoiceLibrary: Codable, Hashable, Sendable {
         isDeleted: Bool,
         createdAt: Date,
         updatedAt: Date,
+        isCloned: Bool? = nil,
         additionalProperties: [String: JSONValue] = .init()
     ) {
         self.provider = provider
@@ -79,6 +88,7 @@ public struct VoiceLibrary: Codable, Hashable, Sendable {
         self.accent = accent
         self.previewUrl = previewUrl
         self.sortOrder = sortOrder
+        self.cloneBackend = cloneBackend
         self.description = description
         self.credentialId = credentialId
         self.id = id
@@ -87,6 +97,7 @@ public struct VoiceLibrary: Codable, Hashable, Sendable {
         self.isDeleted = isDeleted
         self.createdAt = createdAt
         self.updatedAt = updatedAt
+        self.isCloned = isCloned
         self.additionalProperties = additionalProperties
     }
 
@@ -104,6 +115,7 @@ public struct VoiceLibrary: Codable, Hashable, Sendable {
         self.accent = try container.decodeIfPresent(String.self, forKey: .accent)
         self.previewUrl = try container.decodeIfPresent(String.self, forKey: .previewUrl)
         self.sortOrder = try container.decodeIfPresent(Double.self, forKey: .sortOrder)
+        self.cloneBackend = try container.decodeIfPresent(VoiceLibraryCloneBackend.self, forKey: .cloneBackend)
         self.description = try container.decodeIfPresent(String.self, forKey: .description)
         self.credentialId = try container.decodeIfPresent(String.self, forKey: .credentialId)
         self.id = try container.decode(String.self, forKey: .id)
@@ -112,6 +124,7 @@ public struct VoiceLibrary: Codable, Hashable, Sendable {
         self.isDeleted = try container.decode(Bool.self, forKey: .isDeleted)
         self.createdAt = try container.decode(Date.self, forKey: .createdAt)
         self.updatedAt = try container.decode(Date.self, forKey: .updatedAt)
+        self.isCloned = try container.decodeIfPresent(Bool.self, forKey: .isCloned)
         self.additionalProperties = try decoder.decodeAdditionalProperties(using: CodingKeys.self)
     }
 
@@ -130,6 +143,7 @@ public struct VoiceLibrary: Codable, Hashable, Sendable {
         try container.encodeIfPresent(self.accent, forKey: .accent)
         try container.encodeIfPresent(self.previewUrl, forKey: .previewUrl)
         try container.encodeIfPresent(self.sortOrder, forKey: .sortOrder)
+        try container.encodeIfPresent(self.cloneBackend, forKey: .cloneBackend)
         try container.encodeIfPresent(self.description, forKey: .description)
         try container.encodeIfPresent(self.credentialId, forKey: .credentialId)
         try container.encode(self.id, forKey: .id)
@@ -138,6 +152,7 @@ public struct VoiceLibrary: Codable, Hashable, Sendable {
         try container.encode(self.isDeleted, forKey: .isDeleted)
         try container.encode(self.createdAt, forKey: .createdAt)
         try container.encode(self.updatedAt, forKey: .updatedAt)
+        try container.encodeIfPresent(self.isCloned, forKey: .isCloned)
     }
 
     /// Keys for encoding/decoding struct properties.
@@ -154,6 +169,7 @@ public struct VoiceLibrary: Codable, Hashable, Sendable {
         case accent
         case previewUrl
         case sortOrder
+        case cloneBackend
         case description
         case credentialId
         case id
@@ -162,5 +178,6 @@ public struct VoiceLibrary: Codable, Hashable, Sendable {
         case isDeleted
         case createdAt
         case updatedAt
+        case isCloned
     }
 }

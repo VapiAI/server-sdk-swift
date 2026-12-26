@@ -1,10 +1,10 @@
 import Foundation
 
+/// Fallback configuration for synthesizing assistant speech with Smallest AI, including voice and model selection, speed, chunking, and caching.
 public struct FallbackSmallestAiVoice: Codable, Hashable, Sendable {
     /// This is the flag to toggle voice caching for the assistant.
     public let cachingEnabled: Bool?
-    /// This is the provider-specific ID that will be used.
-    public let voiceId: FallbackSmallestAiVoiceId
+    public let voiceId: JSONValue
     /// Smallest AI voice model to use. Defaults to 'lightning' when not specified.
     public let model: FallbackSmallestAiVoiceModel?
     /// This is the speed multiplier that will be used.
@@ -16,7 +16,7 @@ public struct FallbackSmallestAiVoice: Codable, Hashable, Sendable {
 
     public init(
         cachingEnabled: Bool? = nil,
-        voiceId: FallbackSmallestAiVoiceId,
+        voiceId: JSONValue,
         model: FallbackSmallestAiVoiceModel? = nil,
         speed: Double? = nil,
         chunkPlan: ChunkPlan? = nil,
@@ -33,7 +33,7 @@ public struct FallbackSmallestAiVoice: Codable, Hashable, Sendable {
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.cachingEnabled = try container.decodeIfPresent(Bool.self, forKey: .cachingEnabled)
-        self.voiceId = try container.decode(FallbackSmallestAiVoiceId.self, forKey: .voiceId)
+        self.voiceId = try container.decode(JSONValue.self, forKey: .voiceId)
         self.model = try container.decodeIfPresent(FallbackSmallestAiVoiceModel.self, forKey: .model)
         self.speed = try container.decodeIfPresent(Double.self, forKey: .speed)
         self.chunkPlan = try container.decodeIfPresent(ChunkPlan.self, forKey: .chunkPlan)

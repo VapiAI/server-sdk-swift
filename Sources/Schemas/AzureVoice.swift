@@ -1,10 +1,10 @@
 import Foundation
 
+/// Configuration for synthesizing assistant speech with Azure, including voice selection, speed, chunking, caching, and fallback settings.
 public struct AzureVoice: Codable, Hashable, Sendable {
     /// This is the flag to toggle voice caching for the assistant.
     public let cachingEnabled: Bool?
-    /// This is the provider-specific ID that will be used.
-    public let voiceId: AzureVoiceId
+    public let voiceId: JSONValue
     /// This is the plan for chunking the model output before it is sent to the voice provider.
     public let chunkPlan: ChunkPlan?
     /// This is the speed multiplier that will be used.
@@ -16,7 +16,7 @@ public struct AzureVoice: Codable, Hashable, Sendable {
 
     public init(
         cachingEnabled: Bool? = nil,
-        voiceId: AzureVoiceId,
+        voiceId: JSONValue,
         chunkPlan: ChunkPlan? = nil,
         speed: Double? = nil,
         fallbackPlan: FallbackPlan? = nil,
@@ -33,7 +33,7 @@ public struct AzureVoice: Codable, Hashable, Sendable {
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.cachingEnabled = try container.decodeIfPresent(Bool.self, forKey: .cachingEnabled)
-        self.voiceId = try container.decode(AzureVoiceId.self, forKey: .voiceId)
+        self.voiceId = try container.decode(JSONValue.self, forKey: .voiceId)
         self.chunkPlan = try container.decodeIfPresent(ChunkPlan.self, forKey: .chunkPlan)
         self.speed = try container.decodeIfPresent(Double.self, forKey: .speed)
         self.fallbackPlan = try container.decodeIfPresent(FallbackPlan.self, forKey: .fallbackPlan)

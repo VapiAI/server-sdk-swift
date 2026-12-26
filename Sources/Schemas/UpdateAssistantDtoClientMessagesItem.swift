@@ -20,4 +20,5 @@ public enum UpdateAssistantDtoClientMessagesItem: String, Codable, Hashable, Cas
     case voiceInput = "voice-input"
     case workflowNodeStarted = "workflow.node.started"
     case assistantStarted = "assistant.started"
+    case guardrailEvent = "guardrail-event"
 }

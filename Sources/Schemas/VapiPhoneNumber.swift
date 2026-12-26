@@ -1,5 +1,6 @@
 import Foundation
 
+/// A Vapi-managed phone number or SIP URI, including its authentication, routing, hooks, server settings, and lifecycle metadata.
 public struct VapiPhoneNumber: Codable, Hashable, Sendable {
     /// This is the fallback destination an inbound call will be transferred to if:
     /// 1. `assistantId` is not set
@@ -10,6 +11,8 @@ public struct VapiPhoneNumber: Codable, Hashable, Sendable {
     public let fallbackDestination: VapiPhoneNumberFallbackDestination?
     /// This is the hooks that will be used for incoming calls to this phone number.
     public let hooks: [VapiPhoneNumberHooksItem]?
+    /// A three-digit US area code, or "any" to provision an available local number in the 50 states or D.C. if any-area provisioning is enabled for your organization.
+    public let numberDesiredAreaCode: String?
     /// This is the unique identifier for the phone number.
     public let id: String
     /// This is the unique identifier for the org that this phone number belongs to.
@@ -44,8 +47,6 @@ public struct VapiPhoneNumber: Codable, Hashable, Sendable {
     /// 2. phoneNumber.server
     /// 3. org.server
     public let server: Server?
-    /// This is the area code of the phone number to purchase.
-    public let numberDesiredAreaCode: String?
     /// This is the SIP URI of the phone number. You can SIP INVITE this. The assistant attached to this number will answer.
     /// 
     /// This is case-insensitive.
@@ -60,6 +61,7 @@ public struct VapiPhoneNumber: Codable, Hashable, Sendable {
     public init(
         fallbackDestination: VapiPhoneNumberFallbackDestination? = nil,
         hooks: [VapiPhoneNumberHooksItem]? = nil,
+        numberDesiredAreaCode: String? = nil,
         id: String,
         orgId: String,
         createdAt: Date,
@@ -71,13 +73,13 @@ public struct VapiPhoneNumber: Codable, Hashable, Sendable {
         workflowId: String? = nil,
         squadId: String? = nil,
         server: Server? = nil,
-        numberDesiredAreaCode: String? = nil,
         sipUri: String? = nil,
         authentication: SipAuthentication? = nil,
         additionalProperties: [String: JSONValue] = .init()
     ) {
         self.fallbackDestination = fallbackDestination
         self.hooks = hooks
+        self.numberDesiredAreaCode = numberDesiredAreaCode
         self.id = id
         self.orgId = orgId
         self.createdAt = createdAt
@@ -89,7 +91,6 @@ public struct VapiPhoneNumber: Codable, Hashable, Sendable {
         self.workflowId = workflowId
         self.squadId = squadId
         self.server = server
-        self.numberDesiredAreaCode = numberDesiredAreaCode
         self.sipUri = sipUri
         self.authentication = authentication
         self.additionalProperties = additionalProperties
@@ -99,6 +100,7 @@ public struct VapiPhoneNumber: Codable, Hashable, Sendable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.fallbackDestination = try container.decodeIfPresent(VapiPhoneNumberFallbackDestination.self, forKey: .fallbackDestination)
         self.hooks = try container.decodeIfPresent([VapiPhoneNumberHooksItem].self, forKey: .hooks)
+        self.numberDesiredAreaCode = try container.decodeIfPresent(String.self, forKey: .numberDesiredAreaCode)
         self.id = try container.decode(String.self, forKey: .id)
         self.orgId = try container.decode(String.self, forKey: .orgId)
         self.createdAt = try container.decode(Date.self, forKey: .createdAt)
@@ -110,7 +112,6 @@ public struct VapiPhoneNumber: Codable, Hashable, Sendable {
         self.workflowId = try container.decodeIfPresent(String.self, forKey: .workflowId)
         self.squadId = try container.decodeIfPresent(String.self, forKey: .squadId)
         self.server = try container.decodeIfPresent(Server.self, forKey: .server)
-        self.numberDesiredAreaCode = try container.decodeIfPresent(String.self, forKey: .numberDesiredAreaCode)
         self.sipUri = try container.decodeIfPresent(String.self, forKey: .sipUri)
         self.authentication = try container.decodeIfPresent(SipAuthentication.self, forKey: .authentication)
         self.additionalProperties = try decoder.decodeAdditionalProperties(using: CodingKeys.self)
@@ -121,6 +122,7 @@ public struct VapiPhoneNumber: Codable, Hashable, Sendable {
         try encoder.encodeAdditionalProperties(self.additionalProperties)
         try container.encodeIfPresent(self.fallbackDestination, forKey: .fallbackDestination)
         try container.encodeIfPresent(self.hooks, forKey: .hooks)
+        try container.encodeIfPresent(self.numberDesiredAreaCode, forKey: .numberDesiredAreaCode)
         try container.encode(self.id, forKey: .id)
         try container.encode(self.orgId, forKey: .orgId)
         try container.encode(self.createdAt, forKey: .createdAt)
@@ -132,7 +134,6 @@ public struct VapiPhoneNumber: Codable, Hashable, Sendable {
         try container.encodeIfPresent(self.workflowId, forKey: .workflowId)
         try container.encodeIfPresent(self.squadId, forKey: .squadId)
         try container.encodeIfPresent(self.server, forKey: .server)
-        try container.encodeIfPresent(self.numberDesiredAreaCode, forKey: .numberDesiredAreaCode)
         try container.encodeIfPresent(self.sipUri, forKey: .sipUri)
         try container.encodeIfPresent(self.authentication, forKey: .authentication)
     }
@@ -141,6 +142,7 @@ public struct VapiPhoneNumber: Codable, Hashable, Sendable {
     enum CodingKeys: String, CodingKey, CaseIterable {
         case fallbackDestination
         case hooks
+        case numberDesiredAreaCode
         case id
         case orgId
         case createdAt
@@ -152,7 +154,6 @@ public struct VapiPhoneNumber: Codable, Hashable, Sendable {
         case workflowId
         case squadId
         case server
-        case numberDesiredAreaCode
         case sipUri
         case authentication
     }

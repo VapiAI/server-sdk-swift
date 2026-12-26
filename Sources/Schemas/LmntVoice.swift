@@ -1,10 +1,10 @@
 import Foundation
 
+/// Configuration for synthesizing assistant speech with LMNT, including voice selection, language, speed, chunking, caching, and fallback settings.
 public struct LmntVoice: Codable, Hashable, Sendable {
     /// This is the flag to toggle voice caching for the assistant.
     public let cachingEnabled: Bool?
-    /// This is the provider-specific ID that will be used.
-    public let voiceId: LmntVoiceId
+    public let voiceId: JSONValue
     /// This is the speed multiplier that will be used.
     public let speed: Double?
     /// Two letter ISO 639-1 language code. Use "auto" for auto-detection.
@@ -18,7 +18,7 @@ public struct LmntVoice: Codable, Hashable, Sendable {
 
     public init(
         cachingEnabled: Bool? = nil,
-        voiceId: LmntVoiceId,
+        voiceId: JSONValue,
         speed: Double? = nil,
         language: LmntVoiceLanguage? = nil,
         chunkPlan: ChunkPlan? = nil,
@@ -37,7 +37,7 @@ public struct LmntVoice: Codable, Hashable, Sendable {
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.cachingEnabled = try container.decodeIfPresent(Bool.self, forKey: .cachingEnabled)
-        self.voiceId = try container.decode(LmntVoiceId.self, forKey: .voiceId)
+        self.voiceId = try container.decode(JSONValue.self, forKey: .voiceId)
         self.speed = try container.decodeIfPresent(Double.self, forKey: .speed)
         self.language = try container.decodeIfPresent(LmntVoiceLanguage.self, forKey: .language)
         self.chunkPlan = try container.decodeIfPresent(ChunkPlan.self, forKey: .chunkPlan)

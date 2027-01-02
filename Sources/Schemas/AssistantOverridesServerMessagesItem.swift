@@ -11,11 +11,13 @@ public enum AssistantOverridesServerMessagesItem: String, Codable, Hashable, Cas
     case languageChangeDetected = "language-change-detected"
     case modelOutput = "model-output"
     case phoneCallControl = "phone-call-control"
+    case providerFailed = "provider.failed"
     case speechUpdate = "speech-update"
     case statusUpdate = "status-update"
     case transcript
     case transcriptTranscriptTypeFinal = "transcript[transcriptType=\"final\"]"
     case toolCalls = "tool-calls"
+    case toolCompleted = "tool.completed"
     case transferDestinationRequest = "transfer-destination-request"
     case handoffDestinationRequest = "handoff-destination-request"
     case transferUpdate = "transfer-update"
@@ -28,4 +30,5 @@ public enum AssistantOverridesServerMessagesItem: String, Codable, Hashable, Cas
     case sessionDeleted = "session.deleted"
     case callDeleted = "call.deleted"
     case callDeleteFailed = "call.delete.failed"
+    case callArtifactUpload = "call.artifact.upload"
 }

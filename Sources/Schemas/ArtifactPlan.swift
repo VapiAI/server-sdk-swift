@@ -1,5 +1,6 @@
 import Foundation
 
+/// Controls artifacts generated and stored for calls, including recordings, packet captures, logs, transcripts, structured outputs, scorecards, and custom storage paths.
 public struct ArtifactPlan: Codable, Hashable, Sendable {
     /// This determines whether assistant's calls are recorded. Defaults to true.
     /// 
@@ -23,6 +24,8 @@ public struct ArtifactPlan: Codable, Hashable, Sendable {
     /// - Set to false if you have custom storage configured but want to store recordings on Vapi's storage for this assistant.
     /// - Set to true (or leave unset) to use your custom storage for recordings when available.
     /// 
+    /// If your organization has ZDR (zero data retention) or PCI enabled, recordings are never written to Vapi storage. In that case, false means "do not use my custom storage", so nothing is stored at all.
+    /// 
     /// @default true
     public let recordingUseCustomStorageEnabled: Bool?
     /// This determines whether the video is recorded during the call. Defaults to false. Only relevant for `webCall` type.
@@ -31,6 +34,9 @@ public struct ArtifactPlan: Codable, Hashable, Sendable {
     /// 
     /// @default false
     public let videoRecordingEnabled: Bool?
+    /// Resolution of web call video recordings. Defaults to `720p`.
+    /// Older web SDKs still use `720p` when retrying from the client.
+    public let videoRecordingResolution: ArtifactPlanVideoRecordingResolution?
     /// This determines whether the artifact contains the full message history, even after handoff context engineering. Defaults to false.
     public let fullMessageHistoryEnabled: Bool?
     /// This determines whether the SIP packet capture is enabled. Defaults to true. Only relevant for `phone` type calls where phone number's provider is `vapi` or `byo-phone-number`.
@@ -57,6 +63,8 @@ public struct ArtifactPlan: Codable, Hashable, Sendable {
     /// - Set to false if you have custom storage configured but want to store packet captures on Vapi's storage for this assistant.
     /// - Set to true (or leave unset) to use your custom storage for packet captures when available.
     /// 
+    /// If your organization has ZDR (zero data retention) or PCI enabled, packet captures are never written to Vapi storage. In that case, false means "do not use my custom storage", so nothing is stored at all.
+    /// 
     /// @default true
     public let pcapUseCustomStorageEnabled: Bool?
     /// This determines whether the call logs are enabled. Defaults to true.
@@ -70,6 +78,8 @@ public struct ArtifactPlan: Codable, Hashable, Sendable {
     /// Usage:
     /// - Set to false if you have custom storage configured but want to store logs on Vapi's storage for this assistant.
     /// - Set to true (or leave unset) to use your custom storage for logs when available.
+    /// 
+    /// If your organization has ZDR (zero data retention) or PCI enabled, logs are never written to Vapi storage. In that case, false means "do not use my custom storage", so nothing is stored at all.
     /// 
     /// @default true
     public let loggingUseCustomStorageEnabled: Bool?
@@ -108,6 +118,20 @@ public struct ArtifactPlan: Codable, Hashable, Sendable {
     /// 
     /// @default '/'
     public let loggingPath: String?
+    /// This is the folder where the end-of-call report (`<callId>.json`) will be uploaded. This is only used if you have provided storage credentials on the Provider Credentials page in the Dashboard.
+    /// 
+    /// If credential.s3PathPrefix, credential.bucketPlan.path or (for `aws` role credentials) credential.bucketPlan.pathPrefix is set, this will append to it.
+    /// 
+    /// Usage:
+    /// - If you want to group reports per call, set this per call in `assistantOverrides.artifactPlan.callReportPath`. Example: `vapi/call/my-customer`.
+    /// - If you want to build the folder from call data, use Liquid variables from `assistantOverrides.variableValues`, `customer`, `phoneNumber` or `transport`. Example: `vapi/call/{{customerId}}` with `variableValues: { "customerId": "c-123" }` uploads to `vapi/call/c-123/<callId>.json`.
+    /// 
+    /// If a variable is missing or renders empty, or the folder has a `.` or `..` segment or Liquid syntax coming from a variable's value, the report is uploaded to `vapi/call` instead. Time variables such as `{{date}}` render when the report is uploaded, which can happen more than once per call. With zero data retention, a later upload can use the assistant's folder or `vapi/call`.
+    /// 
+    /// For squads, the first member's `artifactPlan` and the call's `assistantOverrides` are used.
+    /// 
+    /// @default 'vapi/call'
+    public let callReportPath: String?
     /// Additional properties that are not explicitly defined in the schema
     public let additionalProperties: [String: JSONValue]
 
@@ -116,6 +140,7 @@ public struct ArtifactPlan: Codable, Hashable, Sendable {
         recordingFormat: ArtifactPlanRecordingFormat? = nil,
         recordingUseCustomStorageEnabled: Bool? = nil,
         videoRecordingEnabled: Bool? = nil,
+        videoRecordingResolution: ArtifactPlanVideoRecordingResolution? = nil,
         fullMessageHistoryEnabled: Bool? = nil,
         pcapEnabled: Bool? = nil,
         pcapS3PathPrefix: String? = nil,
@@ -129,12 +154,14 @@ public struct ArtifactPlan: Codable, Hashable, Sendable {
         scorecardIds: [String]? = nil,
         scorecards: [CreateScorecardDto]? = nil,
         loggingPath: String? = nil,
+        callReportPath: String? = nil,
         additionalProperties: [String: JSONValue] = .init()
     ) {
         self.recordingEnabled = recordingEnabled
         self.recordingFormat = recordingFormat
         self.recordingUseCustomStorageEnabled = recordingUseCustomStorageEnabled
         self.videoRecordingEnabled = videoRecordingEnabled
+        self.videoRecordingResolution = videoRecordingResolution
         self.fullMessageHistoryEnabled = fullMessageHistoryEnabled
         self.pcapEnabled = pcapEnabled
         self.pcapS3PathPrefix = pcapS3PathPrefix
@@ -148,6 +175,7 @@ public struct ArtifactPlan: Codable, Hashable, Sendable {
         self.scorecardIds = scorecardIds
         self.scorecards = scorecards
         self.loggingPath = loggingPath
+        self.callReportPath = callReportPath
         self.additionalProperties = additionalProperties
     }
 
@@ -157,6 +185,7 @@ public struct ArtifactPlan: Codable, Hashable, Sendable {
         self.recordingFormat = try container.decodeIfPresent(ArtifactPlanRecordingFormat.self, forKey: .recordingFormat)
         self.recordingUseCustomStorageEnabled = try container.decodeIfPresent(Bool.self, forKey: .recordingUseCustomStorageEnabled)
         self.videoRecordingEnabled = try container.decodeIfPresent(Bool.self, forKey: .videoRecordingEnabled)
+        self.videoRecordingResolution = try container.decodeIfPresent(ArtifactPlanVideoRecordingResolution.self, forKey: .videoRecordingResolution)
         self.fullMessageHistoryEnabled = try container.decodeIfPresent(Bool.self, forKey: .fullMessageHistoryEnabled)
         self.pcapEnabled = try container.decodeIfPresent(Bool.self, forKey: .pcapEnabled)
         self.pcapS3PathPrefix = try container.decodeIfPresent(String.self, forKey: .pcapS3PathPrefix)
@@ -170,6 +199,7 @@ public struct ArtifactPlan: Codable, Hashable, Sendable {
         self.scorecardIds = try container.decodeIfPresent([String].self, forKey: .scorecardIds)
         self.scorecards = try container.decodeIfPresent([CreateScorecardDto].self, forKey: .scorecards)
         self.loggingPath = try container.decodeIfPresent(String.self, forKey: .loggingPath)
+        self.callReportPath = try container.decodeIfPresent(String.self, forKey: .callReportPath)
         self.additionalProperties = try decoder.decodeAdditionalProperties(using: CodingKeys.self)
     }
 
@@ -180,6 +210,7 @@ public struct ArtifactPlan: Codable, Hashable, Sendable {
         try container.encodeIfPresent(self.recordingFormat, forKey: .recordingFormat)
         try container.encodeIfPresent(self.recordingUseCustomStorageEnabled, forKey: .recordingUseCustomStorageEnabled)
         try container.encodeIfPresent(self.videoRecordingEnabled, forKey: .videoRecordingEnabled)
+        try container.encodeIfPresent(self.videoRecordingResolution, forKey: .videoRecordingResolution)
         try container.encodeIfPresent(self.fullMessageHistoryEnabled, forKey: .fullMessageHistoryEnabled)
         try container.encodeIfPresent(self.pcapEnabled, forKey: .pcapEnabled)
         try container.encodeIfPresent(self.pcapS3PathPrefix, forKey: .pcapS3PathPrefix)
@@ -193,6 +224,7 @@ public struct ArtifactPlan: Codable, Hashable, Sendable {
         try container.encodeIfPresent(self.scorecardIds, forKey: .scorecardIds)
         try container.encodeIfPresent(self.scorecards, forKey: .scorecards)
         try container.encodeIfPresent(self.loggingPath, forKey: .loggingPath)
+        try container.encodeIfPresent(self.callReportPath, forKey: .callReportPath)
     }
 
     /// Keys for encoding/decoding struct properties.
@@ -201,6 +233,7 @@ public struct ArtifactPlan: Codable, Hashable, Sendable {
         case recordingFormat
         case recordingUseCustomStorageEnabled
         case videoRecordingEnabled
+        case videoRecordingResolution
         case fullMessageHistoryEnabled
         case pcapEnabled
         case pcapS3PathPrefix
@@ -214,5 +247,6 @@ public struct ArtifactPlan: Codable, Hashable, Sendable {
         case scorecardIds
         case scorecards
         case loggingPath
+        case callReportPath
     }
 }

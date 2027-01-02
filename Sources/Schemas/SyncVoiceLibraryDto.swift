@@ -1,13 +1,12 @@
 import Foundation
 
 public struct SyncVoiceLibraryDto: Codable, Hashable, Sendable {
-    /// List of providers you want to sync.
-    public let providers: [SyncVoiceLibraryDtoProvidersItem]?
+    public let providers: JSONValue?
     /// Additional properties that are not explicitly defined in the schema
     public let additionalProperties: [String: JSONValue]
 
     public init(
-        providers: [SyncVoiceLibraryDtoProvidersItem]? = nil,
+        providers: JSONValue? = nil,
         additionalProperties: [String: JSONValue] = .init()
     ) {
         self.providers = providers
@@ -16,7 +15,7 @@ public struct SyncVoiceLibraryDto: Codable, Hashable, Sendable {
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        self.providers = try container.decodeIfPresent([SyncVoiceLibraryDtoProvidersItem].self, forKey: .providers)
+        self.providers = try container.decodeIfPresent(JSONValue.self, forKey: .providers)
         self.additionalProperties = try decoder.decodeAdditionalProperties(using: CodingKeys.self)
     }
 

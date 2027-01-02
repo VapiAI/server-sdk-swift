@@ -3,6 +3,7 @@ import Foundation
 /// This is the voice to use for the consent message. If not specified, inherits from the assistant's voice.
 /// Use a different voice for the consent message for a better user experience.
 public enum RecordingConsentPlanVerbalVoice: Codable, Hashable, Sendable {
+    case assemblyAi(AssemblyAiVoice)
     case azure(AzureVoice)
     case cartesia(CartesiaVoice)
     case customVoice(CustomVoice)
@@ -11,6 +12,7 @@ public enum RecordingConsentPlanVerbalVoice: Codable, Hashable, Sendable {
     case hume(HumeVoice)
     case inworld(InworldVoice)
     case lmnt(LmntVoice)
+    case microsoft(MicrosoftVoice)
     case minimax(MinimaxVoice)
     case neuphonic(NeuphonicVoice)
     case openai(OpenAiVoice)
@@ -18,14 +20,16 @@ public enum RecordingConsentPlanVerbalVoice: Codable, Hashable, Sendable {
     case rimeAi(RimeAiVoice)
     case sesame(SesameVoice)
     case smallestAi(SmallestAiVoice)
-    case tavus(TavusVoice)
     case vapi(VapiVoice)
     case wellsaid(WellSaidVoice)
+    case xai(XaiVoice)
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let discriminant = try container.decode(String.self, forKey: .provider)
         switch discriminant {
+        case "assembly-ai":
+            self = .assemblyAi(try AssemblyAiVoice(from: decoder))
         case "azure":
             self = .azure(try AzureVoice(from: decoder))
         case "cartesia":
@@ -42,6 +46,8 @@ public enum RecordingConsentPlanVerbalVoice: Codable, Hashable, Sendable {
             self = .inworld(try InworldVoice(from: decoder))
         case "lmnt":
             self = .lmnt(try LmntVoice(from: decoder))
+        case "microsoft":
+            self = .microsoft(try MicrosoftVoice(from: decoder))
         case "minimax":
             self = .minimax(try MinimaxVoice(from: decoder))
         case "neuphonic":
@@ -56,12 +62,12 @@ public enum RecordingConsentPlanVerbalVoice: Codable, Hashable, Sendable {
             self = .sesame(try SesameVoice(from: decoder))
         case "smallest-ai":
             self = .smallestAi(try SmallestAiVoice(from: decoder))
-        case "tavus":
-            self = .tavus(try TavusVoice(from: decoder))
         case "vapi":
             self = .vapi(try VapiVoice(from: decoder))
         case "wellsaid":
             self = .wellsaid(try WellSaidVoice(from: decoder))
+        case "xai":
+            self = .xai(try XaiVoice(from: decoder))
         default:
             throw DecodingError.dataCorrupted(
                 DecodingError.Context(
@@ -75,6 +81,9 @@ public enum RecordingConsentPlanVerbalVoice: Codable, Hashable, Sendable {
     public func encode(to encoder: Encoder) throws -> Void {
         var container = encoder.container(keyedBy: CodingKeys.self)
         switch self {
+        case .assemblyAi(let data):
+            try container.encode("assembly-ai", forKey: .provider)
+            try data.encode(to: encoder)
         case .azure(let data):
             try container.encode("azure", forKey: .provider)
             try data.encode(to: encoder)
@@ -99,6 +108,9 @@ public enum RecordingConsentPlanVerbalVoice: Codable, Hashable, Sendable {
         case .lmnt(let data):
             try container.encode("lmnt", forKey: .provider)
             try data.encode(to: encoder)
+        case .microsoft(let data):
+            try container.encode("microsoft", forKey: .provider)
+            try data.encode(to: encoder)
         case .minimax(let data):
             try container.encode("minimax", forKey: .provider)
             try data.encode(to: encoder)
@@ -120,14 +132,14 @@ public enum RecordingConsentPlanVerbalVoice: Codable, Hashable, Sendable {
         case .smallestAi(let data):
             try container.encode("smallest-ai", forKey: .provider)
             try data.encode(to: encoder)
-        case .tavus(let data):
-            try container.encode("tavus", forKey: .provider)
-            try data.encode(to: encoder)
         case .vapi(let data):
             try container.encode("vapi", forKey: .provider)
             try data.encode(to: encoder)
         case .wellsaid(let data):
             try container.encode("wellsaid", forKey: .provider)
+            try data.encode(to: encoder)
+        case .xai(let data):
+            try container.encode("xai", forKey: .provider)
             try data.encode(to: encoder)
         }
     }

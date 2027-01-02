@@ -1,11 +1,16 @@
 import Foundation
 
+/// Fallback configuration for transcribing speech with AssemblyAI, including language, streaming model, endpointing, and vocabulary.
 public struct FallbackAssemblyAiTranscriber: Codable, Hashable, Sendable {
     /// This is the language that will be set for the transcription.
     public let language: FallbackAssemblyAiTranscriberLanguage?
+    public let realtimeUrl: String?
+    public let wordBoost: [String]?
+    public let endUtteranceSilenceThreshold: Double?
     /// Transcripts below this confidence threshold will be discarded.
     /// 
-    /// @default 0.4
+    /// Defaults to 0.4 for legacy streaming models. Universal Pro models do not
+    /// filter by confidence unless this field is explicitly set.
     public let confidenceThreshold: Double?
     /// This enables formatting of transcripts.
     /// 
@@ -33,20 +38,32 @@ public struct FallbackAssemblyAiTranscriber: Codable, Hashable, Sendable {
     /// 
     /// @default true
     public let vadAssistedEndpointingEnabled: Bool?
+    /// This is the transcription mode used by the Universal Pro and AssemblyAI STT 3.7 speech models.
+    /// 
+    /// @default 'balanced'
+    public let mode: FallbackAssemblyAiTranscriberMode?
+    /// This is a prompt that provides additional context to the transcription model. Only applies to the Universal Pro and AssemblyAI STT 3.7 models.
+    public let prompt: String?
+    /// This is context about the voice agent that guides the transcription model. Only applies to the Universal Pro and AssemblyAI STT 3.7 models.
+    public let agentContext: String?
+    /// When true, the text the assistant just spoke is sent to AssemblyAI as `agent_context` after every assistant turn, replacing the previous value, so the user's reply is transcribed in the context of the question it answers.
+    /// `agentContext` still seeds the first turn. Text longer than 1750 characters keeps its last 1750 characters. Turns the user interrupted are not sent when the interruption is detected by voice activity (the default, `stopSpeakingPlan.numWords: 0`).
+    /// Only applies to the Universal Pro and AssemblyAI STT 3.7 models.
+    /// 
+    /// @default false
+    public let agentContextAutoUpdateEnabled: Bool?
+    /// These are language codes used to steer automatic language detection. Only applies to the Universal Pro and AssemblyAI STT 3.7 models.
+    /// `ur`, `ru`, `ko`, `ca`, `gl`, `ro`, `et`, `fa`, `yue`, `af`, `mr`, `zu`, `xh` and `nn` were added with `universal-3-6-pro`.
+    public let languageCodes: [FallbackAssemblyAiTranscriberLanguageCodesItem]?
     /// This is the speech model used for the streaming session.
-    /// Note: Keyterms prompting is not supported with multilingual streaming.
+    /// Keyterms prompting is supported on universal-streaming-english, the Universal Pro models, and both AssemblyAI STT 3.7 models.
+    /// assemblyai-stt-3-7-realtime-agent is optimized for voice agents; assemblyai-stt-3-7-realtime is optimized for general real-time transcription.
     /// @default 'universal-streaming-english'
     public let speechModel: FallbackAssemblyAiTranscriberSpeechModel?
-    /// The WebSocket URL that the transcriber connects to.
-    public let realtimeUrl: String?
-    /// Add up to 2500 characters of custom vocabulary.
-    public let wordBoost: [String]?
     /// Keyterms prompting improves recognition accuracy for specific words and phrases.
     /// Can include up to 100 keyterms, each up to 50 characters.
-    /// Costs an additional $0.04/hour when enabled.
+    /// Costs an additional $0.04/hour on universal-streaming-english and is included at no extra cost on the Universal Pro and AssemblyAI STT 3.7 models.
     public let keytermsPrompt: [String]?
-    /// The duration of the end utterance silence threshold in milliseconds.
-    public let endUtteranceSilenceThreshold: Double?
     /// Disable partial transcripts.
     /// Set to `true` to not receive partial transcripts. Defaults to `false`.
     public let disablePartialTranscripts: Bool?
@@ -55,6 +72,9 @@ public struct FallbackAssemblyAiTranscriber: Codable, Hashable, Sendable {
 
     public init(
         language: FallbackAssemblyAiTranscriberLanguage? = nil,
+        realtimeUrl: String? = nil,
+        wordBoost: [String]? = nil,
+        endUtteranceSilenceThreshold: Double? = nil,
         confidenceThreshold: Double? = nil,
         formatTurns: Bool? = nil,
         endOfTurnConfidenceThreshold: Double? = nil,
@@ -62,15 +82,20 @@ public struct FallbackAssemblyAiTranscriber: Codable, Hashable, Sendable {
         wordFinalizationMaxWaitTime: Double? = nil,
         maxTurnSilence: Double? = nil,
         vadAssistedEndpointingEnabled: Bool? = nil,
+        mode: FallbackAssemblyAiTranscriberMode? = nil,
+        prompt: String? = nil,
+        agentContext: String? = nil,
+        agentContextAutoUpdateEnabled: Bool? = nil,
+        languageCodes: [FallbackAssemblyAiTranscriberLanguageCodesItem]? = nil,
         speechModel: FallbackAssemblyAiTranscriberSpeechModel? = nil,
-        realtimeUrl: String? = nil,
-        wordBoost: [String]? = nil,
         keytermsPrompt: [String]? = nil,
-        endUtteranceSilenceThreshold: Double? = nil,
         disablePartialTranscripts: Bool? = nil,
         additionalProperties: [String: JSONValue] = .init()
     ) {
         self.language = language
+        self.realtimeUrl = realtimeUrl
+        self.wordBoost = wordBoost
+        self.endUtteranceSilenceThreshold = endUtteranceSilenceThreshold
         self.confidenceThreshold = confidenceThreshold
         self.formatTurns = formatTurns
         self.endOfTurnConfidenceThreshold = endOfTurnConfidenceThreshold
@@ -78,11 +103,13 @@ public struct FallbackAssemblyAiTranscriber: Codable, Hashable, Sendable {
         self.wordFinalizationMaxWaitTime = wordFinalizationMaxWaitTime
         self.maxTurnSilence = maxTurnSilence
         self.vadAssistedEndpointingEnabled = vadAssistedEndpointingEnabled
+        self.mode = mode
+        self.prompt = prompt
+        self.agentContext = agentContext
+        self.agentContextAutoUpdateEnabled = agentContextAutoUpdateEnabled
+        self.languageCodes = languageCodes
         self.speechModel = speechModel
-        self.realtimeUrl = realtimeUrl
-        self.wordBoost = wordBoost
         self.keytermsPrompt = keytermsPrompt
-        self.endUtteranceSilenceThreshold = endUtteranceSilenceThreshold
         self.disablePartialTranscripts = disablePartialTranscripts
         self.additionalProperties = additionalProperties
     }
@@ -90,6 +117,9 @@ public struct FallbackAssemblyAiTranscriber: Codable, Hashable, Sendable {
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.language = try container.decodeIfPresent(FallbackAssemblyAiTranscriberLanguage.self, forKey: .language)
+        self.realtimeUrl = try container.decodeIfPresent(String.self, forKey: .realtimeUrl)
+        self.wordBoost = try container.decodeIfPresent([String].self, forKey: .wordBoost)
+        self.endUtteranceSilenceThreshold = try container.decodeIfPresent(Double.self, forKey: .endUtteranceSilenceThreshold)
         self.confidenceThreshold = try container.decodeIfPresent(Double.self, forKey: .confidenceThreshold)
         self.formatTurns = try container.decodeIfPresent(Bool.self, forKey: .formatTurns)
         self.endOfTurnConfidenceThreshold = try container.decodeIfPresent(Double.self, forKey: .endOfTurnConfidenceThreshold)
@@ -97,11 +127,13 @@ public struct FallbackAssemblyAiTranscriber: Codable, Hashable, Sendable {
         self.wordFinalizationMaxWaitTime = try container.decodeIfPresent(Double.self, forKey: .wordFinalizationMaxWaitTime)
         self.maxTurnSilence = try container.decodeIfPresent(Double.self, forKey: .maxTurnSilence)
         self.vadAssistedEndpointingEnabled = try container.decodeIfPresent(Bool.self, forKey: .vadAssistedEndpointingEnabled)
+        self.mode = try container.decodeIfPresent(FallbackAssemblyAiTranscriberMode.self, forKey: .mode)
+        self.prompt = try container.decodeIfPresent(String.self, forKey: .prompt)
+        self.agentContext = try container.decodeIfPresent(String.self, forKey: .agentContext)
+        self.agentContextAutoUpdateEnabled = try container.decodeIfPresent(Bool.self, forKey: .agentContextAutoUpdateEnabled)
+        self.languageCodes = try container.decodeIfPresent([FallbackAssemblyAiTranscriberLanguageCodesItem].self, forKey: .languageCodes)
         self.speechModel = try container.decodeIfPresent(FallbackAssemblyAiTranscriberSpeechModel.self, forKey: .speechModel)
-        self.realtimeUrl = try container.decodeIfPresent(String.self, forKey: .realtimeUrl)
-        self.wordBoost = try container.decodeIfPresent([String].self, forKey: .wordBoost)
         self.keytermsPrompt = try container.decodeIfPresent([String].self, forKey: .keytermsPrompt)
-        self.endUtteranceSilenceThreshold = try container.decodeIfPresent(Double.self, forKey: .endUtteranceSilenceThreshold)
         self.disablePartialTranscripts = try container.decodeIfPresent(Bool.self, forKey: .disablePartialTranscripts)
         self.additionalProperties = try decoder.decodeAdditionalProperties(using: CodingKeys.self)
     }
@@ -110,6 +142,9 @@ public struct FallbackAssemblyAiTranscriber: Codable, Hashable, Sendable {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try encoder.encodeAdditionalProperties(self.additionalProperties)
         try container.encodeIfPresent(self.language, forKey: .language)
+        try container.encodeIfPresent(self.realtimeUrl, forKey: .realtimeUrl)
+        try container.encodeIfPresent(self.wordBoost, forKey: .wordBoost)
+        try container.encodeIfPresent(self.endUtteranceSilenceThreshold, forKey: .endUtteranceSilenceThreshold)
         try container.encodeIfPresent(self.confidenceThreshold, forKey: .confidenceThreshold)
         try container.encodeIfPresent(self.formatTurns, forKey: .formatTurns)
         try container.encodeIfPresent(self.endOfTurnConfidenceThreshold, forKey: .endOfTurnConfidenceThreshold)
@@ -117,17 +152,22 @@ public struct FallbackAssemblyAiTranscriber: Codable, Hashable, Sendable {
         try container.encodeIfPresent(self.wordFinalizationMaxWaitTime, forKey: .wordFinalizationMaxWaitTime)
         try container.encodeIfPresent(self.maxTurnSilence, forKey: .maxTurnSilence)
         try container.encodeIfPresent(self.vadAssistedEndpointingEnabled, forKey: .vadAssistedEndpointingEnabled)
+        try container.encodeIfPresent(self.mode, forKey: .mode)
+        try container.encodeIfPresent(self.prompt, forKey: .prompt)
+        try container.encodeIfPresent(self.agentContext, forKey: .agentContext)
+        try container.encodeIfPresent(self.agentContextAutoUpdateEnabled, forKey: .agentContextAutoUpdateEnabled)
+        try container.encodeIfPresent(self.languageCodes, forKey: .languageCodes)
         try container.encodeIfPresent(self.speechModel, forKey: .speechModel)
-        try container.encodeIfPresent(self.realtimeUrl, forKey: .realtimeUrl)
-        try container.encodeIfPresent(self.wordBoost, forKey: .wordBoost)
         try container.encodeIfPresent(self.keytermsPrompt, forKey: .keytermsPrompt)
-        try container.encodeIfPresent(self.endUtteranceSilenceThreshold, forKey: .endUtteranceSilenceThreshold)
         try container.encodeIfPresent(self.disablePartialTranscripts, forKey: .disablePartialTranscripts)
     }
 
     /// Keys for encoding/decoding struct properties.
     enum CodingKeys: String, CodingKey, CaseIterable {
         case language
+        case realtimeUrl
+        case wordBoost
+        case endUtteranceSilenceThreshold
         case confidenceThreshold
         case formatTurns
         case endOfTurnConfidenceThreshold
@@ -135,11 +175,13 @@ public struct FallbackAssemblyAiTranscriber: Codable, Hashable, Sendable {
         case wordFinalizationMaxWaitTime
         case maxTurnSilence
         case vadAssistedEndpointingEnabled
+        case mode
+        case prompt
+        case agentContext
+        case agentContextAutoUpdateEnabled
+        case languageCodes
         case speechModel
-        case realtimeUrl
-        case wordBoost
         case keytermsPrompt
-        case endUtteranceSilenceThreshold
         case disablePartialTranscripts
     }
 }

@@ -1,5 +1,6 @@
 import Foundation
 
+/// A provider-managed pronunciation-dictionary resource mirrored in Vapi, including its provider identifiers, resource data, and lifecycle information.
 public struct ProviderResource: Codable, Hashable, Sendable {
     /// This is the unique identifier for the provider resource.
     public let id: String
@@ -16,7 +17,7 @@ public struct ProviderResource: Codable, Hashable, Sendable {
     /// This is the provider-specific identifier for the resource.
     public let resourceId: String
     /// This is the full resource data from the provider's API.
-    public let resource: [String: JSONValue]
+    public let resource: ProviderResourceResource
     /// Additional properties that are not explicitly defined in the schema
     public let additionalProperties: [String: JSONValue]
 
@@ -28,7 +29,7 @@ public struct ProviderResource: Codable, Hashable, Sendable {
         provider: ProviderResourceProvider,
         resourceName: ProviderResourceResourceName,
         resourceId: String,
-        resource: [String: JSONValue],
+        resource: ProviderResourceResource,
         additionalProperties: [String: JSONValue] = .init()
     ) {
         self.id = id
@@ -51,7 +52,7 @@ public struct ProviderResource: Codable, Hashable, Sendable {
         self.provider = try container.decode(ProviderResourceProvider.self, forKey: .provider)
         self.resourceName = try container.decode(ProviderResourceResourceName.self, forKey: .resourceName)
         self.resourceId = try container.decode(String.self, forKey: .resourceId)
-        self.resource = try container.decode([String: JSONValue].self, forKey: .resource)
+        self.resource = try container.decode(ProviderResourceResource.self, forKey: .resource)
         self.additionalProperties = try decoder.decodeAdditionalProperties(using: CodingKeys.self)
     }
 

@@ -1,11 +1,12 @@
 import Foundation
 
+/// OAuth 2.0 session tokens and expiration used to authenticate integration requests.
 public struct Oauth2AuthenticationSession: Codable, Hashable, Sendable {
-    /// This is the OAuth2 access token.
+    /// This is the OAuth2 access token. This is not returned in the API.
     public let accessToken: String?
     /// This is the OAuth2 access token expiration.
     public let expiresAt: Date?
-    /// This is the OAuth2 refresh token.
+    /// This is the OAuth2 refresh token. This is not returned in the API.
     public let refreshToken: String?
     /// Additional properties that are not explicitly defined in the schema
     public let additionalProperties: [String: JSONValue]

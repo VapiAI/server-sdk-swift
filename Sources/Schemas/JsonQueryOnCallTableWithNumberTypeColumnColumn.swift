@@ -4,6 +4,9 @@ import Foundation
 /// Available columns depend on the selected table.
 /// Number Type columns are columns where the rows store Number data
 public enum JsonQueryOnCallTableWithNumberTypeColumnColumn: String, Codable, Hashable, CaseIterable, Sendable {
+    case averageGptLiveHandoffLatency
+    case averageGptLiveReasonerStepLatency
+    case averageGptLiveToolLatency
     case cost
     case duration
     case averageModelLatency

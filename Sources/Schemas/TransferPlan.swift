@@ -1,5 +1,6 @@
 import Foundation
 
+/// Controls how a call transfer is executed, including blind and warm transfer modes, dialing and SIP behavior, hold audio, context, summary, and failure handling.
 public struct TransferPlan: Codable, Hashable, Sendable {
     /// This configures how transfer is executed and the experience of the destination party receiving the call.
     /// 
@@ -80,6 +81,9 @@ public struct TransferPlan: Codable, Hashable, Sendable {
     /// 
     /// Usage:
     /// - Used only when `mode` is `blind-transfer-add-summary-to-sip-header` or `warm-transfer-say-summary` or `warm-transfer-wait-for-operator-to-speak-first-and-then-say-summary` or `warm-transfer-experimental`.
+    /// - If omitted, `blind-transfer-add-summary-to-sip-header`, `warm-transfer-say-summary` and `warm-transfer-wait-for-operator-to-speak-first-and-then-say-summary` use the assistant's `analysisPlan.summaryPlan` when it is enabled, and `warm-transfer-experimental` generates no summary before dialing.
+    /// - If set, a summary is generated only when `enabled` is `true` and `messages` has a prompt. Here, neither has a default.
+    /// - No summary is generated when your server places the transfer, as with the `phone-call-control` server message.
     public let summaryPlan: SummaryPlan?
     /// This flag includes the sipHeaders from above in the refer to sip uri as url encoded query params.
     /// 
@@ -88,8 +92,10 @@ public struct TransferPlan: Codable, Hashable, Sendable {
     /// This configures the fallback plan when the transfer fails (destination unreachable, busy, or not human).
     /// 
     /// Usage:
-    /// - Used only when `mode` is `warm-transfer-experimental`.
-    /// - If not provided when using `warm-transfer-experimental`, a default message will be used.
+    /// - Used when `mode` is `warm-transfer-experimental`. If not provided, a default message will be used.
+    /// - Used for SIP cold transfers (`blind-transfer` modes) when transfer outcome detection and fallback
+    ///   are enabled for the organization: on a failed transfer, the assistant speaks `message`, then ends
+    ///   the call or continues with the customer per `endCallEnabled`.
     public let fallbackPlan: TransferFallbackPlan?
     /// Additional properties that are not explicitly defined in the schema
     public let additionalProperties: [String: JSONValue]

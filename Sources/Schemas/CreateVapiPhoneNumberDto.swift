@@ -1,5 +1,6 @@
 import Foundation
 
+/// Configuration used to provision a Vapi-managed phone number or connect a SIP URI, with optional routing and authentication settings.
 public struct CreateVapiPhoneNumberDto: Codable, Hashable, Sendable {
     /// This is the fallback destination an inbound call will be transferred to if:
     /// 1. `assistantId` is not set
@@ -10,7 +11,7 @@ public struct CreateVapiPhoneNumberDto: Codable, Hashable, Sendable {
     public let fallbackDestination: CreateVapiPhoneNumberDtoFallbackDestination?
     /// This is the hooks that will be used for incoming calls to this phone number.
     public let hooks: [CreateVapiPhoneNumberDtoHooksItem]?
-    /// This is the area code of the phone number to purchase.
+    /// A three-digit US area code, or "any" to provision an available local number in the 50 states or D.C. if any-area provisioning is enabled for your organization.
     public let numberDesiredAreaCode: String?
     /// This is the SIP URI of the phone number. You can SIP INVITE this. The assistant attached to this number will answer.
     /// 

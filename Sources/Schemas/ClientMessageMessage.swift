@@ -9,6 +9,7 @@ public enum ClientMessageMessage: Codable, Hashable, Sendable {
     case clientMessageChatCreated(ClientMessageChatCreated)
     case clientMessageChatDeleted(ClientMessageChatDeleted)
     case clientMessageConversationUpdate(ClientMessageConversationUpdate)
+    case clientMessageGuardrailEvent(ClientMessageGuardrailEvent)
     case clientMessageHang(ClientMessageHang)
     case clientMessageLanguageChangeDetected(ClientMessageLanguageChangeDetected)
     case clientMessageMetadata(ClientMessageMetadata)
@@ -17,8 +18,10 @@ public enum ClientMessageMessage: Codable, Hashable, Sendable {
     case clientMessageSessionDeleted(ClientMessageSessionDeleted)
     case clientMessageSessionUpdated(ClientMessageSessionUpdated)
     case clientMessageSpeechUpdate(ClientMessageSpeechUpdate)
+    case clientMessageStatusUpdate(ClientMessageStatusUpdate)
     case clientMessageToolCalls(ClientMessageToolCalls)
     case clientMessageToolCallsResult(ClientMessageToolCallsResult)
+    case clientMessageToolCompleted(ClientMessageToolCompleted)
     case clientMessageTranscript(ClientMessageTranscript)
     case clientMessageTransferUpdate(ClientMessageTransferUpdate)
     case clientMessageUserInterrupted(ClientMessageUserInterrupted)
@@ -41,6 +44,8 @@ public enum ClientMessageMessage: Codable, Hashable, Sendable {
             self = .clientMessageChatDeleted(value)
         } else if let value = try? container.decode(ClientMessageConversationUpdate.self) {
             self = .clientMessageConversationUpdate(value)
+        } else if let value = try? container.decode(ClientMessageGuardrailEvent.self) {
+            self = .clientMessageGuardrailEvent(value)
         } else if let value = try? container.decode(ClientMessageHang.self) {
             self = .clientMessageHang(value)
         } else if let value = try? container.decode(ClientMessageLanguageChangeDetected.self) {
@@ -57,10 +62,14 @@ public enum ClientMessageMessage: Codable, Hashable, Sendable {
             self = .clientMessageSessionUpdated(value)
         } else if let value = try? container.decode(ClientMessageSpeechUpdate.self) {
             self = .clientMessageSpeechUpdate(value)
+        } else if let value = try? container.decode(ClientMessageStatusUpdate.self) {
+            self = .clientMessageStatusUpdate(value)
         } else if let value = try? container.decode(ClientMessageToolCalls.self) {
             self = .clientMessageToolCalls(value)
         } else if let value = try? container.decode(ClientMessageToolCallsResult.self) {
             self = .clientMessageToolCallsResult(value)
+        } else if let value = try? container.decode(ClientMessageToolCompleted.self) {
+            self = .clientMessageToolCompleted(value)
         } else if let value = try? container.decode(ClientMessageTranscript.self) {
             self = .clientMessageTranscript(value)
         } else if let value = try? container.decode(ClientMessageTransferUpdate.self) {
@@ -96,6 +105,8 @@ public enum ClientMessageMessage: Codable, Hashable, Sendable {
             try container.encode(value)
         case .clientMessageConversationUpdate(let value):
             try container.encode(value)
+        case .clientMessageGuardrailEvent(let value):
+            try container.encode(value)
         case .clientMessageHang(let value):
             try container.encode(value)
         case .clientMessageLanguageChangeDetected(let value):
@@ -112,9 +123,13 @@ public enum ClientMessageMessage: Codable, Hashable, Sendable {
             try container.encode(value)
         case .clientMessageSpeechUpdate(let value):
             try container.encode(value)
+        case .clientMessageStatusUpdate(let value):
+            try container.encode(value)
         case .clientMessageToolCalls(let value):
             try container.encode(value)
         case .clientMessageToolCallsResult(let value):
+            try container.encode(value)
+        case .clientMessageToolCompleted(let value):
             try container.encode(value)
         case .clientMessageTranscript(let value):
             try container.encode(value)

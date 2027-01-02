@@ -1,10 +1,10 @@
 import Foundation
 
+/// Configuration for synthesizing assistant speech with Rime AI, including voice and model selection, language, speed, pauses, phonemization, latency, chunking, caching, and fallback settings.
 public struct RimeAiVoice: Codable, Hashable, Sendable {
     /// This is the flag to toggle voice caching for the assistant.
     public let cachingEnabled: Bool?
-    /// This is the provider-specific ID that will be used.
-    public let voiceId: RimeAiVoiceId
+    public let voiceId: JSONValue
     /// This is the model that will be used. Defaults to 'arcana' when not specified.
     public let model: RimeAiVoiceModel?
     /// This is the speed multiplier that will be used.
@@ -28,7 +28,7 @@ public struct RimeAiVoice: Codable, Hashable, Sendable {
 
     public init(
         cachingEnabled: Bool? = nil,
-        voiceId: RimeAiVoiceId,
+        voiceId: JSONValue,
         model: RimeAiVoiceModel? = nil,
         speed: Double? = nil,
         pauseBetweenBrackets: Bool? = nil,
@@ -57,7 +57,7 @@ public struct RimeAiVoice: Codable, Hashable, Sendable {
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.cachingEnabled = try container.decodeIfPresent(Bool.self, forKey: .cachingEnabled)
-        self.voiceId = try container.decode(RimeAiVoiceId.self, forKey: .voiceId)
+        self.voiceId = try container.decode(JSONValue.self, forKey: .voiceId)
         self.model = try container.decodeIfPresent(RimeAiVoiceModel.self, forKey: .model)
         self.speed = try container.decodeIfPresent(Double.self, forKey: .speed)
         self.pauseBetweenBrackets = try container.decodeIfPresent(Bool.self, forKey: .pauseBetweenBrackets)
